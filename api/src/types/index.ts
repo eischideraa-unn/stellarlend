@@ -137,6 +137,7 @@ export interface TransactionHistoryItem {
 }
 
 import { PaginatedResponse, PaginationParams } from './pagination';
+export * from './subscriptions';
 
 export type TransactionHistoryResponse = PaginatedResponse<TransactionHistoryItem>;
 

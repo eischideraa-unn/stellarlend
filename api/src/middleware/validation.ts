@@ -4,6 +4,7 @@ import { ValidationError } from '../utils/errors';
 import { StrKey } from '@stellar/stellar-sdk';
 
 const VALID_OPERATIONS = ['deposit', 'borrow', 'repay', 'withdraw'];
+const VALID_IMPORT_FORMATS = ['csv', 'json'];
 
 export const validateRequest = (req: Request, res: Response, next: NextFunction) => {
   const errors = validationResult(req);
@@ -119,6 +120,38 @@ export const paginationValidation = [
     .isString()
     .notEmpty()
     .withMessage('cursor must be a non-empty string'),
+  validateRequest,
+];
+
+export const importRequestValidation = [
+  body('merchantId').isString().notEmpty().withMessage('merchantId is required'),
+  body('format')
+    .isIn(VALID_IMPORT_FORMATS)
+    .withMessage(`format must be one of: ${VALID_IMPORT_FORMATS.join(', ')}`),
+  body('data')
+    .custom((value) => typeof value === 'string' || Array.isArray(value))
+    .withMessage('data must be a CSV string or JSON array'),
+  body('columnMapping')
+    .optional()
+    .custom((value) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        throw new Error('columnMapping must be an object');
+      }
+      return true;
+    }),
+  body('options')
+    .optional()
+    .custom((value) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        throw new Error('options must be an object');
+      }
+      return true;
+    }),
+  validateRequest,
+];
+
+export const merchantParamValidation = [
+  param('merchantId').isString().notEmpty().withMessage('merchantId is required'),
   validateRequest,
 ];
 
